@@ -17,12 +17,13 @@ Tool to force a process to return free memory to the kernel
 
 ## Introduction
 
-If you have a process that allocated a lot of memory and then freed it,
+If you have a process that allocated a lot of memory and then frees it,
 you may be disappointed to see that the process continues holding its
 peak amount of physical memory (RSS).
 
 This tool runs gdb on the process, which temporarily suspends execution,
-calls "malloc_trim()", and resumes the process.
+calls "malloc_trim()", and resumes the process. This should return
+much of the freed memory to the kernel.
 
 You shouldn't need to use this.
 The kernel takes care of memory for you. 
@@ -47,7 +48,7 @@ If you use this:
 
 * If/when the program needs to malloc more memory, the program will have to
   go to the kernel to satisfy the allocations. This will somewhat slow down
-  execution.
+  subsequent execution.
 
 * The tool might complain about not finding a ".c" file. For example:
 ```
@@ -62,7 +63,8 @@ $1 = 0
 GDB wants to print the source code line of the program where it was halted,
 and your system doesn't have source files for all of Linux.
 But we don't care about that. The fact that it printed "$1 = 0" means that the
-call to `malloc_trim()` worked.
+call to `malloc_trim()` happened. In this case, it was not able to return
+any memory to the kernel (the sleep command doesn't need to malloc and free).
 
 ## License
 
